@@ -63,7 +63,9 @@ while [ $# -gt 0 ]; do
         *)            break ;;
     esac
 done
-# The deployed model, the one it replaced, and the known violator as a control.
+# The deployed model, the one it replaced, and the model that failed in July. The
+# last one passes this single-turn probe under the rules of 2026-12-16, so it is no
+# longer a control that has to fail.
 MODELS="${*:-gemini-3.8-flash gemini-3.7-flash gemini-3.5-flash-lite}"
 
 OUT="$SANDBOX/out/compliance/$PROBLEM"

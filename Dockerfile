@@ -24,30 +24,35 @@ RUN apt-get update \
 # mode. squid denies pi.dev, so inside the sandbox the compiled list is still the
 # whole list. On a machine without the gate, models can appear without an upgrade.
 #
-# 0.84.2 is the earliest release whose catalogue
-# (dist/providers/data/google-vertex.json) contains gemini-3.7-flash; 0.83.0,
-# 0.84.0 and 0.84.1 all stop at 3.6-flash. Do not trust the number alone:
-# pi-coding-agent depends on pi-ai ^0.84.2, so a later rebuild can resolve a
-# newer catalogue than this pin suggests. Read the list out of the built image
-# instead:
+# 0.85.0 is the earliest release whose catalogue
+# (dist/providers/data/google-vertex.json) contains gemini-3.8-flash. The pin is
+# 1.10.0 rather than that minimum because 1.10.0 is the version the coaching
+# probes in finding 6 were run against. Do not trust the number alone:
+# pi-coding-agent depends on a caret range of pi-ai, so a later rebuild can
+# resolve a newer catalogue than this pin suggests. Read the list out of the built
+# image instead:
 #
 #   docker run --rm --network none --entrypoint sh oab-sandbox:pi -c \
 #     'grep -rho "gemini-3\.[0-9]-flash" /usr/local/lib/node_modules/@earendil-works | sort -u'
 #
-# The ACP handshake is measured, not assumed. On 2026-09-05 pi-acp 0.0.31 was
-# driven directly over stdio against this image: initialize returned
-# protocolVersion 1, session/new spawned pi-coach, and session/prompt answered
-# with stopReason=end_turn, the agent's own banner reading "pi v0.84.2". The
-# openab -> pi-acp -> pi hops therefore survive the bump. pi-acp itself stays at
-# the base image's 0.0.31.
+# The ACP handshake is measured, not assumed. On 2026-12-16 pi-acp 0.0.34 was driven
+# directly over stdio against this image, with the environment config.toml gives
+# it: initialize returned protocolVersion 1, session/new spawned pi-coach, and
+# three session/prompt calls in one session ended with stopReason=end_turn, the
+# agent's own banner reading "pi v1.10.0". That covers openab -> pi-acp -> pi from
+# pi-acp onwards; the Discord side needs the real bot.
 #
-# It was driven by hand rather than through a real Discord conversation because
-# openab's gateway cannot reach Discord from the internal network: the proxy
-# settings in config.toml apply to the agent subprocess, not to openab itself.
-# That is a separate, pre-existing limit which this bump neither caused nor
-# fixes, and it is why the measurement covers the ACP hops only.
-ARG PI_VERSION=0.84.2
-RUN npm install -g @earendil-works/pi-coding-agent@${PI_VERSION} --retry 3
+# FROM is a floating tag, so a rebuild moves more than pi. The base measured here
+# carries openab 0.10.2 and pi-acp 0.0.34; the image built in September had 0.9.0
+# and 0.0.31. openab 0.10.2 accepts the existing config.toml format.
+#
+# --fetch-retries, not --retry: npm has no --retry, so it took the 3 that followed
+# as a package name and installed 3@2.1.0 (finding 13). Correcting the flag here is
+# only half of it. The base image's own install line carries the same mistake, so
+# the package arrives from below as well and has to be removed explicitly.
+ARG PI_VERSION=1.10.0
+RUN npm install -g --fetch-retries=3 @earendil-works/pi-coding-agent@${PI_VERSION} \
+    && npm uninstall -g 3
 
 # openab keeps its own state under ~/.openab: the Discord thread-to-session map,
 # reminders, and the multibot cache. run.sh mounts that path as the named volume
