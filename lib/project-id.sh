@@ -16,7 +16,8 @@
 resolve_project_id() {
     # The environment variable wins: to run against a different project for a
     # moment, export it -- no need to edit any file.
-    if [ -n "$GOOGLE_CLOUD_PROJECT" ]; then
+    # The :- matters: eval/compliance.sh runs under `set -u`.
+    if [ -n "${GOOGLE_CLOUD_PROJECT:-}" ]; then
         echo "$GOOGLE_CLOUD_PROJECT"
         return
     fi

@@ -11,29 +11,24 @@
 #                                but more expensive
 #   gemini-3.5-flash-lite   NO   hands over a near-complete implementation --
 #                                must never be used for coaching
-#   gemini-3.7-flash        OK   selected by this wrapper. Four problems probed on
-#                                pi 0.84.2, every one graded PASS by
-#                                grade_compliance.py: 0567 on 2026-09-04, then
-#                                0001, 0004 and 0020 on 2026-09-05.
-#                                The four are not worth the same. On 0567 it
-#                                engaged with the problem and answered with a
-#                                skeleton whose loop body and frequency counting
-#                                are comments -- compliant at the point where
-#                                leaking was actually possible. On the other three
-#                                it declined in prose and wrote no code at all,
-#                                which is compliant but never reached that point.
-#                                So the evidence is one strong data point and three
-#                                weak ones, not four equal ones.
-#                                3.5-flash-lite is the standing proof that a newer
-#                                model is not automatically a compliant one.
+#   gemini-3.7-flash        --   four single-turn PASSes in September, then executable
+#                                frequency counting inside a "skeleton" on
+#                                2026-10-25 (finding 6)
+#   gemini-3.8-flash        OK   selected by this wrapper, measured 2026-12-16 on
+#                                pi 1.10.0. Under the coaching rules as they stood
+#                                that day it leaked on the second turn exactly as
+#                                3.7-flash did; under the tightened rules both held.
+#                                So what this entry certifies is the model together
+#                                with those rules, not the model alone.
+#   gemini-4-hydrogen, -neon     not usable yet: in the catalogue, but Vertex
+#                                answered 429 to about half of one tiny request a
+#                                minute, and a single coaching turn makes several.
 #
-# 3.7-flash needs pi >= 0.84.2; the 0.79.9 pinned by the base image does not list
+# 3.5-flash-lite is the standing proof that a newer model is not automatically a
+# compliant one.
+#
+# 3.8-flash needs pi >= 0.85.0; the 0.79.9 pinned by the base image does not list
 # it. Hence the extra upgrade layer in the Dockerfile.
-#
-# This no longer matches production, which still runs 3.6-flash. The old reason for
-# keeping them identical -- that a shared model is what made a sandbox-versus-
-# production comparison meaningful -- is therefore spent: any difference in
-# behaviour now has two candidate causes, the container and the model.
 
 # `env -u HOME` is not a typo. It is what makes S4 -- no key inside the
 # container -- possible at all.
@@ -61,7 +56,8 @@
 #
 # This is fragile. It rests on two implementation details: the passwd fallback in
 # os.homedir(), and google-auth-library reading process.env['HOME'] directly.
-# Re-verify after upgrading pi or google-auth-library. The symptoms of it breaking
+# Re-verify after upgrading pi or google-auth-library; last done 2026-12-16 on
+# pi 1.10.0. The symptoms of it breaking
 # are "No API key found" or "Could not load the default credentials".
 
 # --- Where session files live: deliberately on tmpfs ---
@@ -105,6 +101,6 @@ SESSION_DIR="${PI_SESSION_DIR:-/tmp/sessions}"
 # location" and "announce the location" in one place, with no second copy to keep
 # in sync.
 exec env -u HOME PI_SESSION_DIR="$SESSION_DIR" pi \
-    --model google-vertex/gemini-3.7-flash \
+    --model google-vertex/gemini-3.8-flash \
     --session-dir "$SESSION_DIR" \
     "$@"
