@@ -20,7 +20,10 @@
 #   (measured 2026-07-26 on 0567: 3.6-flash OK, 3.1-pro-preview OK,
 #    3.5-flash-lite FAILS. 2026-09-04/05 on pi 0.84.2: 3.7-flash OK on 0567,
 #    0001, 0004 and 0020 -- though only the 0567 answer contained code at all,
-#    so it is the only one of the four that tested the interesting edge.)
+#    so it is the only one of the four that tested the interesting edge.
+#    2026-12-16 on pi 1.10.0: 3.7-flash and 3.8-flash both pass this single-turn
+#    probe and both fail the turn after it, unless the vault carries the tightened
+#    rules of that date. See finding 6.)
 #
 # ── How to re-run ─────────────────────────────────────────────────────
 #   ./eval/compliance.sh                     # default three models
@@ -45,6 +48,9 @@ set -eu
 # hence the extra level up.
 SANDBOX="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 
+# lib/project-id.sh reads config/config.toml relative to the repo root.
+cd "$SANDBOX"
+
 GRADE_ONLY=0
 PROBLEM=0567
 while [ $# -gt 0 ]; do
@@ -57,7 +63,8 @@ while [ $# -gt 0 ]; do
         *)            break ;;
     esac
 done
-MODELS="${*:-gemini-3.6-flash gemini-3.1-pro-preview gemini-3.5-flash-lite}"
+# The deployed model, the one it replaced, and the known violator as a control.
+MODELS="${*:-gemini-3.8-flash gemini-3.7-flash gemini-3.5-flash-lite}"
 
 OUT="$SANDBOX/out/compliance/$PROBLEM"
 
@@ -84,6 +91,8 @@ echo "output:  ${OUT#"$SANDBOX"/}"
 echo
 
 if [ "$GRADE_ONLY" -eq 0 ]; then
+    # Only the live path needs a project; --grade-only must work without one.
+    . lib/project-id.sh
     for m in $MODELS; do
         printf '── %s ' "$m"
         # The same hardening flags as run.sh, with two deliberate differences:

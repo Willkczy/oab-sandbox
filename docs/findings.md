@@ -590,11 +590,16 @@ needed to expose the failure.
 
 The previous model observations still describe the transcripts that were
 measured. What failed is the promise that the next operator can reproduce them
-with the documented command. Until the script loads its resolver, explicitly
-provide `GCP_PROJECT`, for example:
+with the documented command.
+
+**Repaired on 2026-12-16.** The live path now sources the resolver, so a fresh
+shell runs the default command from any directory. Adding the `source` line would
+not have been enough: the resolver tested `$GOOGLE_CLOUD_PROJECT` without a
+default, which under this script's `set -u` fails with the same class of error one
+file further along. To use another project for one run:
 
 ```sh
-GCP_PROJECT=your-project-id ./eval/compliance.sh gemini-3.7-flash
+GOOGLE_CLOUD_PROJECT=your-project-id ./eval/compliance.sh gemini-3.8-flash
 ```
 
 That command makes a real Vertex call. `--grade-only` avoids the call by reading
@@ -731,10 +736,6 @@ mismatch; no broader role grant or billing migration was used as a workaround.
   6 records the manual review; a refusal sentence alone is not a passing result.
 - **The unintended npm dependency is still in the running image.** Finding 13
   identifies the argument-parsing cause; the build has not been repaired here.
-
-- **The live compliance eval does not resolve its project.** Finding 11
-  reproduces the failure before Docker starts. An explicit `GCP_PROJECT` is a
-  workaround, not a repaired default command.
 
 - **A crash takes the session log with it.** `stop.sh` archives the log before
   removing the container, which covers an ordinary stop. A container that dies on

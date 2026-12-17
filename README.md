@@ -206,10 +206,6 @@ The unresolved entries are the most credible part of this repo, not a blemish on
   Dockerfile's `--retry 3` as an extra package argument; the deployed image has
   `3@2.1.0`. Finding 13 records the parser check. The image has not been rebuilt
   to remove it.
-- **The live compliance eval needs an explicit `GCP_PROJECT`.** It uses that
-  variable without loading the documented resolver, so a fresh shell fails before
-  any model call. Finding 11 records the reproduction and workaround;
-  `--grade-only` only rechecks historical output.
 - **The broker issues a token to anything on its network** that asks with the right
   `Metadata-Flavor` header. The agent's blast radius is "a Vertex token", not "no
   credential at all".
