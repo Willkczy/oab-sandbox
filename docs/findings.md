@@ -293,6 +293,12 @@ missing lines graded `PASS`, which is why all of these were read by hand.
   while logging only a WARN. Creating the directory in the Dockerfile fixed new
   volumes and the existing empty one alike; `tests/openab-state-volume.sh`
   checks both.
+- **The coach's "today" was UTC.** The container has no time zone of its own, and
+  the rules ask the agent to stamp practice dates. West of Greenwich, an evening
+  session was therefore due to be recorded under the next day, with the review
+  schedule counted from there. Found by reading the clock on 2026-12-16, not from a
+  wrong note. `TZ` has to be listed under `[agent] env`, because openab clears
+  everything else; an unknown zone name is silently UTC, so check with `date`.
 - **A `.git` inside iCloud Drive is not a repository on every machine.** The
   vault's copy on the second machine sat at the same commit as the first and was
   missing a tree object: `git fsck` reported a broken link from a tree that was

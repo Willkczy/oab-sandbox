@@ -56,7 +56,11 @@ working_dir = "/workspace"
 #                      its copy from run.sh (finding 8).
 # NO_PROXY           : the broker and the proxy must not be routed through
 #                      the proxy themselves.
-env = { PI_ACP_PI_COMMAND = "/home/node/bin/pi-coach", GOOGLE_CLOUD_PROJECT = "your-gcp-project-id", GOOGLE_CLOUD_LOCATION = "global", GCE_METADATA_HOST = "oab-broker:8080", HTTPS_PROXY = "http://oab-proxy:3128", HTTP_PROXY = "http://oab-proxy:3128", NO_PROXY = "localhost,127.0.0.1,oab-proxy,oab-broker" }
+# TZ                 : the container clock is UTC, so west of it an evening
+#                      session is recorded under the next day and the review
+#                      schedule shifts with it. Use an IANA name such as
+#                      Europe/Berlin; an unknown name silently means UTC.
+env = { PI_ACP_PI_COMMAND = "/home/node/bin/pi-coach", GOOGLE_CLOUD_PROJECT = "your-gcp-project-id", GOOGLE_CLOUD_LOCATION = "global", GCE_METADATA_HOST = "oab-broker:8080", HTTPS_PROXY = "http://oab-proxy:3128", HTTP_PROXY = "http://oab-proxy:3128", NO_PROXY = "localhost,127.0.0.1,oab-proxy,oab-broker", TZ = "YOUR_TIMEZONE" }
 
 # The version on the other machine has
 # inherit_env = ["GOOGLE_APPLICATION_CREDENTIALS"]. It is dropped here on
